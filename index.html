@@ -1811,5 +1811,61 @@
   /* 切到別的分頁就停止測試，避免偷偷繼續播放 */
   document.addEventListener('visibilitychange', function () { if (document.hidden && hearRunning) hearReset(); });
 </script>
+<!-- ===== 新增功能開始：整段貼在 </body> 的正上方 ===== -->
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+<style>
+  /* 1. 全站字體改行書（由左到右依序找可用字體） */
+  body, body * {
+    font-family: "Xingkai TC", "DFXingShu-B5", "華康行書體", "STXingkai", "華文行楷",
+                 "Zhi Mang Xing", "LXGW WenKai TC", cursive !important;
+  }
+
+  /* 2. 按鈕：滑過或點到時放大（用 scale，不會蓋掉原本的 transform） */
+  button, nav .menu a {
+    transition: scale 0.2s, transform 0.2s, background-color 0.2s, box-shadow 0.2s !important;
+  }
+  button:hover:not(:disabled), nav .menu a:hover { scale: 1.06; }
+  button.zoomed, nav .menu a.zoomed {
+    scale: 1.12;
+    outline: 3px solid var(--m-mauve);
+    outline-offset: 2px;
+  }
+  .q-options button.zoomed { scale: 1.03; }   /* 長條選項放大少一點，才不會被切到 */
+  .dot.zoomed { scale: 1.5; }
+
+  /* 3. 蜥蜴雷射眼 */
+  .lizard-mascot svg { overflow: visible; }
+  .laser { opacity: 0; pointer-events: none; filter: drop-shadow(0 0 4px #ff1a1a); }
+  .lizard-mascot:hover .laser { opacity: 1; animation: laser-flash 0.2s linear infinite alternate; }
+  .lizard-mascot:hover #geckoBody { animation-play-state: paused; }
+  @keyframes laser-flash {
+    from { stroke-width: 3; }
+    to   { stroke-width: 6; }
+  }
+
+  /* 4. 大標題：10 秒一循環，最後 3 秒放大 */
+  h1 { animation: title-zoom 10s ease-in-out infinite; }
+  @keyframes title-zoom {
+    0%, 70%, 100% { scale: 1; }
+    76%, 94%      { scale: 1.2; }
+  }
+</style>
+<script>
+  /* 2. 記住最後點到的按鈕，只有它保持放大 */
+  document.addEventListener('click', function (e) {
+    const target = e.target.closest('button, nav .menu a');
+    if (!target) return;
+    document.querySelectorAll('.zoomed').forEach(function (el) { el.classList.remove('zoomed'); });
+    target.classList.add('zoomed');
+  });
+
+  /* 3. 在蜥蜴的兩顆眼睛加上雷射線 */
+  document.getElementById('geckoBody').insertAdjacentHTML('beforeend',
+    '<line class="laser" x1="153" y1="28" x2="520" y2="55" stroke="#ff2a2a" stroke-width="4" stroke-linecap="round"/>' +
+    '<line class="laser" x1="169" y1="26" x2="520" y2="35" stroke="#ff2a2a" stroke-width="4" stroke-linecap="round"/>'
+  );
+</script>
+<!-- ===== 新增功能結束 ===== -->
 </body>
 </html>
+
